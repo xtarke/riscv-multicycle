@@ -18,7 +18,7 @@ view wave
 add wave -radix binary /testbench/clk_tb
 add wave -radix binary /testbench/rst_tb
 
-add wave -radix unsigned /testbench/switches_tb
+add wave -radix unsigned /testbench/ddata_w_tb
 add wave -radix hex      /testbench/daddress_tb
 
 # Sinais internos do periférico raiz

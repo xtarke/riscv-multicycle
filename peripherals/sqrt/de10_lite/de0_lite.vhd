@@ -1,6 +1,6 @@
 -------------------------------------------------------------------
 -- Name        : de0_lite.vhd
--- Author      : Sofia e Ueslei
+-- Author      : Sofia e Ueslei, com atalização de Beatriz Magalhães
 -- Version     : 0.1
 -- Copyright   : Departamento de Eletrônica, Florianópolis, IFSC
 -- Description : Projeto base DE10-Lite
@@ -149,7 +149,7 @@ architecture rtl of de0_lite_gpio is
     signal ifcap :  std_logic;      -- capture flag
 
     -- Signdata raiz
-   signal switches_sqrt : std_logic_vector(9 downto 0);
+ --  signal switches_sqrt : std_logic_vector(9 downto 0);
 
 begin
 
@@ -327,7 +327,7 @@ begin
             dmask    => dmask,
             hex0     => HEX0,
             hex1     => HEX1,
-            hex2     => HEX2,
+            hex2     => open,
             hex3     => HEX3,
             hex4     => HEX4,
             hex5     => HEX5,
@@ -345,8 +345,8 @@ begin
             d_we     => d_we,
             d_rd     => d_rd,
             dcsel    => dcsel,
-            dmask    => dmask,
-            switches => switches_sqrt
+            dmask    => dmask
+        --  switches => switches_sqrt
         );
 
     -- hardware do gpio 
@@ -358,9 +358,9 @@ begin
 
     -- Chaves conectadas ao periferico de raiz quadrada
     -- SW9 já é usada como reset geral, então não entra aqui
-    switches_sqrt(8 downto 0) <= SW(8 downto 0);
-    switches_sqrt(9)          <= '0';
+ --   switches_sqrt(8 downto 0) <= SW(8 downto 0);
+ --   switches_sqrt(9)          <= '0';
 
-    LEDR(8 downto 0) <= switches_sqrt(8 downto 0);
-
+    HEX2 <= (others => '1');
+    LEDR(8 downto 0) <= SW(8 downto 0);
 end;
