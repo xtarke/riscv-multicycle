@@ -40,6 +40,8 @@ entity iodatabusmux is
         ddata_r_sv_pwm          : in std_logic_vector(31 downto 0);
         ddata_r_raiz            : in std_logic_vector(31 downto 0);
         ddata_r_as5600_pwm      : in std_logic_vector(31 downto 0);
+        ddata_r_mx_rm_5v        : in std_logic_vector(31 downto 0);
+
 
         ddata_r_periph   : out std_logic_vector(31 downto 0) --! Connect to data bus mux
     );
@@ -79,7 +81,8 @@ begin
         ddata_r_as5600_pwm when x"0029",
 
          -- 2026.2
-        
+        ddata_r_mx_rm_5v when x"0330",
+
         -- Add new io peripherals here
         (others => '0') when others;
 end architecture RTL;
