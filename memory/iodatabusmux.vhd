@@ -80,7 +80,7 @@ begin
         ddata_r_as5600_pwm when x"0029",
 
          -- 2026.2
-        ddata_r_dac when x"0310",
+        ddata_r_dac when x"001F",
         
         -- Add new io peripherals here
         (others => '0') when others;

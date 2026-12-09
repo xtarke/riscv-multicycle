@@ -127,11 +127,19 @@ architecture rtl of de0_lite_gpio is
     signal ddata_r_crc : std_logic_vector(31 downto 0);
     signal ddata_r_key : std_logic_vector(31 downto 0);
     signal ddata_r_accelerometer : std_logic_vector(31 downto 0);
-    signal ddata_r_cordic : std_logic_vector(31 downto 0);
-    signal ddata_r_rgb : std_logic_vector(31 downto 0);
-    signal ddata_r_RS485 : std_logic_vector(31 downto 0);
+	signal ddata_r_cordic : std_logic_vector(31 downto 0);
+	signal ddata_r_rgb : std_logic_vector(31 downto 0);
+	signal ddata_r_RS485 : std_logic_vector(31 downto 0);
     signal ddata_r_dac : std_logic_vector(31 downto 0);
 	 
+    signal ddata_r_can : std_logic_vector(31 downto 0);
+    signal ddata_r_rtc : std_logic_vector(31 downto 0);    
+    signal ddata_r_sv_pwm : std_logic_vector(31 downto 0);    
+    signal ddata_r_raiz  : std_logic_vector(31 downto 0);       
+    signal ddata_r_as5600_pwm : std_logic_vector(31 downto 0);
+    signal ddata_r_tft :  std_logic_vector(31 downto 0);
+
+
     -- Interrupt Signals
     signal interrupts : std_logic_vector(31 downto 0);
     signal gpio_interrupts : std_logic_vector(6 downto 0);
@@ -139,7 +147,7 @@ architecture rtl of de0_lite_gpio is
 
     -- I/O signals
     signal input_in : std_logic_vector(31 downto 0);
-    signal dac_out :  std_logic;
+    signal dac_out : std_logic;
 
     signal ifcap :  std_logic;      -- capture flag
 
@@ -247,16 +255,6 @@ begin
             ddata_r_adc      => ddata_r_adc,
             ddata_r_i2c      => ddata_r_i2c,
             ddata_r_timer    => ddata_r_timer,
-            
-            -- Periféricos não implementados nesta integração
-            ddata_r_tft        => (others => '0'),
-            ddata_r_can        => (others => '0'),
-            ddata_r_rtc        => (others => '0'),
-            ddata_r_sv_pwm     => (others => '0'),
-            ddata_r_raiz       => (others => '0'),
-            ddata_r_as5600_pwm => (others => '0'),
-            ddata_r_dac        => ddata_r_dac,
-
             ddata_r_periph   => ddata_r_periph,
             ddata_r_dif_fil  => ddata_r_dig_fil,
             ddata_r_stepmot  => ddata_r_stepmot,
@@ -266,10 +264,17 @@ begin
             ddata_r_spwm  		=> ddata_r_spwm,
             ddata_r_crc			=> ddata_r_crc,
             ddata_r_key       => ddata_r_key,
-				ddata_r_cordic    => ddata_r_cordic,
-				ddata_r_RS485     => ddata_r_RS485,
-				ddata_r_rgb       => ddata_r_rgb,
-            ddata_r_accelerometer     => ddata_r_accelerometer
+            ddata_r_cordic    => ddata_r_cordic,
+            ddata_r_RS485     => ddata_r_RS485,
+            ddata_r_rgb       => ddata_r_rgb,
+            ddata_r_accelerometer     => ddata_r_accelerometer,
+            ddata_r_can             => ddata_r_can,
+            ddata_r_rtc             => ddata_r_rtc,
+            ddata_r_sv_pwm          => ddata_r_sv_pwm,
+            ddata_r_raiz            => ddata_r_raiz,
+            ddata_r_as5600_pwm      => ddata_r_as5600_pwm,
+				ddata_r_tft => ddata_r_tft,
+            ddata_r_dac => ddata_r_dac
         );
 
 	  generic_gpio: entity work.gpio	    
@@ -329,10 +334,11 @@ begin
             hex7     => open
         );
 
+    -- First-order PDM DAC with FIFO (output on ARDUINO_IO(7))
     dac_inst : entity work.dac_bus
         generic map (
             MY_CHIPSELECT   => "10",
-            MY_WORD_ADDRESS => x"02A0"
+            MY_WORD_ADDRESS => x"01F0"
         )
         port map (
             clk           => clk,
@@ -349,17 +355,9 @@ begin
         );
 
     -- Connect input hardware to gpio data
-    gpio_input(8 downto 0) <= SW(8 downto 0);
-    LEDR(8) <= dac_out;
-    LEDR(7) <= dac_out;
-    LEDR(6) <= dac_out;
-    LEDR(5) <= dac_out;
-    LEDR(4) <= dac_out;
-    LEDR(3) <= dac_out;
-    LEDR(2) <= dac_out;
-    LEDR(1) <= dac_out;
-    LEDR(0) <= gpio_output(0);
-	ARDUINO_IO(7) <= dac_out;
+    gpio_input(3 downto 0) <= SW(3 downto 0);
+    LEDR(7 downto 0) <= gpio_output(7 downto 0);
+    ARDUINO_IO(7) <= dac_out;
 
 end;
 
