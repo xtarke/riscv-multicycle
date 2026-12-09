@@ -1,6 +1,6 @@
 # Buzzer Passive - Dual Song
 
-**Autor:** Sarah Bararua e Amanda Fragoso Franceschini
+**Autor:** Sarah Bararua com melhorias feitas por Amanda Fragoso Franceschini
 
 **Plataforma Alvo:** DE10-Lite 
 
