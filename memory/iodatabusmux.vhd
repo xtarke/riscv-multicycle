@@ -40,6 +40,7 @@ entity iodatabusmux is
         ddata_r_sv_pwm          : in std_logic_vector(31 downto 0);
         ddata_r_raiz            : in std_logic_vector(31 downto 0);
         ddata_r_as5600_pwm      : in std_logic_vector(31 downto 0);
+        ddata_r_dac             : in std_logic_vector(31 downto 0) := (others => '0'); -- default: designs without the DAC need not connect it
 
         ddata_r_periph   : out std_logic_vector(31 downto 0) --! Connect to data bus mux
     );
@@ -79,6 +80,7 @@ begin
         ddata_r_as5600_pwm when x"0029",
 
          -- 2026.2
+        ddata_r_dac when x"001F",
         
         -- Add new io peripherals here
         (others => '0') when others;

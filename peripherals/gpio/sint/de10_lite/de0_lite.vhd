@@ -130,6 +130,7 @@ architecture rtl of de0_lite_gpio is
 	signal ddata_r_cordic : std_logic_vector(31 downto 0);
 	signal ddata_r_rgb : std_logic_vector(31 downto 0);
 	signal ddata_r_RS485 : std_logic_vector(31 downto 0);
+    signal ddata_r_dac : std_logic_vector(31 downto 0);
 	 
     signal ddata_r_can : std_logic_vector(31 downto 0);
     signal ddata_r_rtc : std_logic_vector(31 downto 0);    
@@ -146,6 +147,7 @@ architecture rtl of de0_lite_gpio is
 
     -- I/O signals
     signal input_in : std_logic_vector(31 downto 0);
+    signal dac_out : std_logic;
 
     signal ifcap :  std_logic;      -- capture flag
 
@@ -271,7 +273,8 @@ begin
             ddata_r_sv_pwm          => ddata_r_sv_pwm,
             ddata_r_raiz            => ddata_r_raiz,
             ddata_r_as5600_pwm      => ddata_r_as5600_pwm,
-				ddata_r_tft => ddata_r_tft
+				ddata_r_tft => ddata_r_tft,
+            ddata_r_dac => ddata_r_dac
         );
 
 	  generic_gpio: entity work.gpio	    
@@ -331,9 +334,30 @@ begin
             hex7     => open
         );
 
+    -- First-order PDM DAC with FIFO (output on ARDUINO_IO(7))
+    dac_inst : entity work.dac_bus
+        generic map (
+            MY_CHIPSELECT   => "10",
+            MY_WORD_ADDRESS => x"01F0"
+        )
+        port map (
+            clk           => clk,
+            rst           => rst,
+            daddress      => daddress,
+            ddata_w       => ddata_w,
+            ddata_r       => ddata_r_dac,
+            d_we          => d_we,
+            d_rd          => d_rd,
+            dcsel         => dcsel,
+            dmask         => dmask,
+            dac_interrupt => open,
+            dac_out       => dac_out
+        );
+
     -- Connect input hardware to gpio data
     gpio_input(3 downto 0) <= SW(3 downto 0);
     LEDR(7 downto 0) <= gpio_output(7 downto 0);
+    ARDUINO_IO(7) <= dac_out;
 
 end;
 
