@@ -143,8 +143,3 @@ ledpwm_set(2, 128);       // LED2 com meio brilho
 ledpwm_auto(1, 0);        // animação da Giovanna, sentido progressivo
 ledpwm_disable();         // apaga tudo
 ```
-
-## Trabalhos futuros
-
-Prescaler configurável, efeitos em software (fade, varredura), fade em hardware, correção gama,
-máscara por canal e interrupção ao fim da animação.
