@@ -1,0 +1,6 @@
+QUARTUS_VERSION = "20.1"
+DATE = "10:00:00  December 02, 2026"
+
+# Revisions
+
+PROJECT_REVISION = "de10_lite"
