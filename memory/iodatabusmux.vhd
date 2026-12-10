@@ -84,5 +84,5 @@ begin
         
         -- Add new io peripherals here
         ddata_r_buzzer when x"0016",
-        (others => '0') when others;
+        
 end architecture RTL;
