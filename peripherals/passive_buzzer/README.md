@@ -182,11 +182,12 @@ Na versão original, as músicas eram constantes escolhidas por um multiplexador
 Na versão original, cada nota das músicas era uma constante dentro de um multiplexador (`Mux10` a `Mux23`), implementado com lógica:
 
 **Versão anterior com multiplexadores**
-![Antes: músicas em multiplexadores](imagens/antes_rtl_musicas_em_mux.png)
+
+<img src="imagens/antes_rtl_musicas_em_mux.png" alt="Antes: músicas em multiplexadores" width="500">
 
 Com a ROM, os multiplexadores das músicas deixam de existir. Na figura abaixo, o reprodutor (`buzzer_rom_inst`) aparece como um bloco dentro do periférico, e a memória com as músicas (`song_rom`) fica dentro dele:
 
-![Depois: periférico com o reprodutor com ROM](imagens/softcore.png)
+<img src="imagens/softcore.png" alt="Depois: periférico com o reprodutor com ROM" width="800">
 
 Detalhe da parte direita do periférico: o reprodutor recebe a música a partir do registrador `music` (`Equal4` e `Equal5`), enquanto o display recebe o texto a partir do registrador `disp` (`Equal6` e `Equal7`), escrito separadamente pelo programa em C:
 
@@ -196,13 +197,13 @@ Detalhe da parte direita do periférico: o reprodutor recebe a música a partir 
 
 ### 3. Display de 7 Segmentos - `buzzer_display.vhd`
 O nome da música aparece nos seis displays da placa: `1-SItH` (Imperial March) e `2-bELL` (Jingle Bells). Os displays são ativos em '0', com a ordem de bits `dp g f e d c b a`. Como algumas letras não podem ser desenhadas em 7 segmentos, os nomes foram escolhidos com letras possíveis. O texto exibido é escolhido pelo programa em C, através do registrador `disp`.
-
 **Display com Imperial March tocando**
-![display](imagens/imperial.jpeg)
 
+<img src="imagens/imperial.jpeg" alt="Display com Imperial March" width="400">
 
 **Display com Jingle Bells tocando**
-![display](imagens/bell.jpeg)
+
+<img src="imagens/bell.jpeg" alt="Display com Jingle Bells" width="400">
 
 ### 4. Integração ao Softcore RISC-V - `buzzer_softcore.vhd`
 O buzzer passou a ser um periférico do processador, no mesmo padrão dos periféricos da disciplina (`gpio.vhd`). O processador escreve nos registradores do periférico, e o programa em C lê as chaves pelo GPIO e escolhe a música, o volume e o texto do display. Para a integração, foram alterados:
