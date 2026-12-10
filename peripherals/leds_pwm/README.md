@@ -1,33 +1,44 @@
-# Controle de LEDs com PWM em VHDL
+# Controle de LEDs com PWM em VHDL: periférico `led_pwm` para o RISC-V
 
-**Dispositivos Lógicos Programáveis 2025.2**   
-**Professor: Renan Augusto Starke**   
-**Aluna: Giovanna Liz Souza**   
-**Projeto Final** 
+**Dispositivos Lógicos Programáveis** (IFSC), **Professor: Renan Augusto Starke**
+
+| Versão | Autor | Semestre | O que foi feito |
+|---|---|---|---|
+| 1 (original) | Giovanna Liz Souza | 2025.2 | Controle de 4 LEDs com PWM de brilho fixo (10, 30, 60 e 90%) e animação "barrinha" por máquina de estados, isolado do processador |
+| 2 (atual) | **Mateus Fontana Tatim** | 2026.2 (10/12/2026) | Melhoria do código original e integração ao softcore RISC-V como periférico de barramento: 10 canais com brilho programável, HAL em C, aplicação, testbench e síntese na DE10-Lite |
 
 ---
 
 ## Sumário
-- [Introdução](introducao.md)
-- [Metodologia](metodologia.md)
-- [Desenvolvimento](desenvolvimento.md)
-- [Conclusão](conclusao.md)
+- **Versão 2: integração ao RISC-V (Mateus Fontana Tatim, 2026.2)**: [o que mudou](#o-que-mudou-na-versão-2), [melhorias](#melhorias-sobre-o-código-da-giovanna), [arquitetura](#arquitetura), [registradores](#registradores-slot-0x32), [arquivos](#arquivos), [simulação](#simulação), [síntese e placa](#síntese-e-placa), [aplicação](#aplicação-main_led_pwmc), [HAL](#hal)
+- **Versão 1: projeto original (Giovanna Liz Souza, 2025.2)**: [Introdução](introducao.md), [Metodologia](metodologia.md), [Desenvolvimento](desenvolvimento.md), [Conclusão](conclusao.md)
 
 ---
 
-## Integração ao softcore RISC-V (2026.2)
+## O que mudou na versão 2
 
-**Atualizado em 09/12/2026**
-**Aluno: Mateus Fontana Tatim** (Dispositivos Lógicos Programáveis 2026.2, Prof. Renan Augusto Starke)
+**Autor:** Mateus Fontana Tatim (PLD 2026.2), atualizado em 10/12/2026.
+**Base:** projeto original de Giovanna Liz Souza (PLD 2025.2), documentado em [Introdução](introducao.md), [Metodologia](metodologia.md), [Desenvolvimento](desenvolvimento.md) e [Conclusão](conclusao.md).
 
-O projeto original acima era isolado: 4 brilhos fixos (10, 30, 60 e 90%) em 4 LEDs, com a animação
-"barrinha" feita por máquina de estados. Nesta etapa o código da Giovanna foi melhorado e ligado ao
-barramento do softcore, para que um programa em C escolha o brilho de cada um dos 10 LEDs da
-DE10-Lite. A animação original continua disponível como modo automático (`CTRL.AUTO`).
+O projeto original era isolado: gerava 4 brilhos fixos em 4 LEDs, com a animação "barrinha" feita
+por máquina de estados, sem comunicação com o processador. Na versão 2 o código da Giovanna foi
+corrigido e melhorado, e o conjunto virou um periférico do softcore RISC-V: um programa em C escolhe
+o brilho de cada um dos 10 LEDs da DE10-Lite, e a animação original continua disponível como modo
+automático (`CTRL.AUTO`).
+
+**Incrementos:**
+- **10 canais PWM** com brilho programável de 8 bits (0 a 255) por LED, em vez de 4 valores fixos.
+- **Periférico de barramento** (`led_pwm.vhd`): registradores `DUTY0..9` e `CTRL` mapeados em memória, no mesmo padrão dos periféricos do repositório.
+- **Uma máquina de estados por canal** (`pwm_channel.vhd`, estados DESLIGADO/BAIXO/ALTO), com contador de 8 bits compartilhado.
+- **Dois modos de operação:** manual (brilhos escritos pelo software) e automático (animação da Giovanna em hardware, com sentido configurável pelo bit `REGR`).
+- **HAL em C** (`software/led_pwm/led_pwm.h/.c`) e **aplicação de demonstração** (`main_led_pwm.c`): KEY0 alterna o modo, SW0 inverte o sentido, HEX0 mostra o modo.
+- **Testbench** no padrão da disciplina (`Codigo_fsm/testbench.vhd` + `script.do`).
+- **Projeto de síntese** para a DE10-Lite em `sint/de10_lite/`.
+
 Os arquivos `divisor_clock.vhd`, `fsm.vhd` e `pwm_gen.vhd` da pasta `Codigo_fsm` foram substituídos
-pelas versões melhoradas (o cabeçalho de cada um registra a versão original e as melhorias).
+pelas versões melhoradas. O cabeçalho de cada um registra a versão original (Giovanna) e as melhorias.
 
-### Melhorias sobre o código da Giovanna
+## Melhorias sobre o código da Giovanna
 
 | Original | Problema | Agora |
 |---|---|---|
@@ -37,7 +48,7 @@ pelas versões melhoradas (o cabeçalho de cada um registra a versão original e
 | `integer` sem `range`, sem reset, `std_logic_arith` | registradores de 32 bits, estado inicial indefinido | `integer range`, reset assíncrono em tudo, só `numeric_std` |
 | sem barramento | não conversa com o processador | `led_pwm.vhd`: registradores mapeados em memória no **slot 0x32** |
 
-### Arquitetura
+## Arquitetura
 
 ```
 led_pwm (registradores + decodificação de endereço, padrão do gpio)
@@ -51,7 +62,7 @@ led_pwm (registradores + decodificação de endereço, padrão do gpio)
 
 Clock do core = 1 MHz, contador de 8 bits: `f_pwm = 1 MHz / 256 ≈ 3,9 kHz` (sem cintilação).
 
-#### FSM do `pwm_channel`
+### FSM do `pwm_channel`
 
 ```
            en='1'                     tick, cont=255, duty/=0
@@ -61,7 +72,7 @@ DESLIGADO ───────► BAIXO (pwm=0) ──────────�
     └──── (de qualquer estado)
 ```
 
-### Registradores (slot 0x32)
+## Registradores (slot 0x32)
 
 Base em C: `0x04000C80` (`PERIPH_BASE + 0x32*16*4`). VHDL: `MY_WORD_ADDRESS = x"0320"`.
 
@@ -72,7 +83,7 @@ Base em C: `0x04000C80` (`PERIPH_BASE + 0x32*16*4`). VHDL: `MY_WORD_ADDRESS = x"
 
 Reset: tudo em 0.
 
-### Arquivos
+## Arquivos
 
 | Arquivo | O que é |
 |---|---|
@@ -83,7 +94,7 @@ Reset: tudo em 0.
 | `software/led_pwm/` | HAL (`led_pwm.h/.c`), aplicação (`main_led_pwm.c`) e `Makefile` |
 | `memory/iodatabusmux.vhd` | 1 porta e 1 linha novas (`ddata_r_led_pwm when x"0032"`) |
 
-### Simulação
+## Simulação
 
 No ModelSim/Questa, a partir de `Codigo_fsm`:
 
@@ -97,7 +108,7 @@ e desliga (`CTRL = 0`). O resultado é conferido nas formas de onda (`pwm_out`, 
 `estado_animacao`, `estado_canal0`, `ddata_r`). Duração: 4 ms (no testbench a animação avança a cada
 256 µs; na placa, a cada 0,5 s).
 
-### Síntese e placa
+## Síntese e placa
 
 1. Compilar o programa: `cd software/led_pwm && make sint_hex`. O `.hex` é copiado para
    `sint/de10_lite/software/quartus_blink.hex`, que é o arquivo carregado pelo `iram_quartus`
@@ -114,7 +125,7 @@ e desliga (`CTRL = 0`). O resultado é conferido nas formas de onda (`pwm_out`, 
 | `SW9` | reset |
 | `HEX0` | modo atual (0 = auto, 1 = manual) |
 
-### Aplicação (`main_led_pwm.c`)
+## Aplicação (`main_led_pwm.c`)
 
 O software só configura o periférico; a forma de onda e a animação são feitas pelo hardware.
 
@@ -122,7 +133,7 @@ O software só configura o periférico; a forma de onda e a animação são feit
 - **Modo manual** (HEX0 = 1): `CTRL.AUTO = 0`, os LEDs 0 a 3 mostram os brilhos 10/30/60/90% que o programa escreveu em `DUTY0..3`. Prova que o duty é programável pelo software.
 - O KEY0 alterna entre os dois modos e o HEX0 mostra o modo atual.
 
-### HAL
+## HAL
 
 ```c
 #include "led_pwm.h"
@@ -133,18 +144,7 @@ ledpwm_auto(1, 0);        // animação da Giovanna, sentido progressivo
 ledpwm_disable();         // apaga tudo
 ```
 
-### HAL
-
-```c
-#include "led_pwm.h"
-
-ledpwm_enable();          // CTRL.EN = 1
-ledpwm_set(2, 128);       // LED2 com meio brilho
-ledpwm_auto(1, 0);        // animação da Giovanna, sentido progressivo
-ledpwm_disable();         // apaga tudo
-```
-
-### Trabalhos futuros
+## Trabalhos futuros
 
 Prescaler configurável, efeitos em software (fade, varredura), fade em hardware, correção gama,
 máscara por canal e interrupção ao fim da animação.
