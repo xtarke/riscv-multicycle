@@ -41,7 +41,7 @@ entity iodatabusmux is
         ddata_r_raiz            : in std_logic_vector(31 downto 0);
         ddata_r_as5600_pwm      : in std_logic_vector(31 downto 0);
 
-        ddata_r_buzzer          : in std_logic_vector(31 downto 0) := (others => '0');
+        ddata_r_buzzer          : in std_logic_vector(31 downto 0);
 
         ddata_r_periph   : out std_logic_vector(31 downto 0) --! Connect to data bus mux
     );
