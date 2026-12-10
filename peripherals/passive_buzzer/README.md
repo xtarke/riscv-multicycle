@@ -191,7 +191,7 @@ Com a ROM, os multiplexadores das músicas deixam de existir. Na figura abaixo, 
 
 Detalhe da parte direita do periférico: o reprodutor recebe a música a partir do registrador `music` (`Equal4` e `Equal5`), enquanto o display recebe o texto a partir do registrador `disp` (`Equal6` e `Equal7`), escrito separadamente pelo programa em C:
 
-![Detalhe: música e display controlados por registradores diferentes](imagens/zoom.png)
+<img src="imagens/zoom.png" alt="Detalhe: música e display controlados por registradores diferentes" width="600">
 
 **Vantagem:** uma música nova, ou mais longa, vira apenas mais uma constante na tabela da ROM, sem alterar o circuito do reprodutor.
 
