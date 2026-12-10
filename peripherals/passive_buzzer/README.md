@@ -137,7 +137,9 @@ https://github.com/user-attachments/assets/9129337d-ee25-4f10-86d1-d0d031793b2f
 
 A seguir, temos o vídeo do funcionamento da versão integrada ao softcore, com a troca de música, o controle de volume e o display:
 
-[Vídeo do funcionamento na DE10-Lite](imagens/video.mp4)
+https://github.com/user-attachments/assets/0e8d90b0-a149-47fd-b5a3-f996fa20660a
+
+
 
 ## Limitações do Projeto
 
