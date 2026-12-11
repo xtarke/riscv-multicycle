@@ -19,7 +19,8 @@ entity rf_bus_reg is
         --! Chip select
         MY_CHIPSELECT     : std_logic_vector(1 downto 0) := "10";
         -- Periférico 30 do hardware.h: 30 * 16 palavras = 480 = x"01E0"
-        MY_WORD_ADDRESS   : unsigned(15 downto 0) := x"0300"; -- x"01E0"; slot 30
+        MY_WORD_ADDRESS   : unsigned(15 downto 0) := x"1E00"; -- x"01E0"; slot 30
+        -- MY_WORD_ADDRESS   : unsigned(15 downto 0) := x"0300";
         DADDRESS_BUS_SIZE : integer := 32
     );
 

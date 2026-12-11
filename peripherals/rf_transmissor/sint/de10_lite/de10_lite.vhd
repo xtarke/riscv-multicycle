@@ -138,6 +138,8 @@ architecture rtl of de10_lite_gpio is
     signal ddata_r_as5600_pwm : std_logic_vector(31 downto 0);
     signal ddata_r_tft :  std_logic_vector(31 downto 0);
 
+    
+    signal ddata_r_rf_transmissor :  std_logic_vector(31 downto 0);
 
     -- Interrupt Signals
     signal interrupts : std_logic_vector(31 downto 0);
@@ -165,11 +167,6 @@ begin
     rst <= SW(9);
 
     rf_bus_reg_inst : entity work.rf_bus_reg
-        generic map(
-            MY_CHIPSELECT     => "10",
-            MY_WORD_ADDRESS   => x"01E0", -- 
-            DADDRESS_BUS_SIZE => 32
-        )
         port map(
             clk      => clk,
             rst_a    => rst,
@@ -297,7 +294,8 @@ begin
             ddata_r_sv_pwm          => ddata_r_sv_pwm,
             ddata_r_raiz            => ddata_r_raiz,
             ddata_r_as5600_pwm      => ddata_r_as5600_pwm,
-				ddata_r_tft => ddata_r_tft
+			ddata_r_tft             => ddata_r_tft,
+            ddata_r_rf_transmissor  => ddata_r_rf_transmissor
         );
 
     -- Timer instantiation
