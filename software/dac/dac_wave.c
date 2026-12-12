@@ -97,6 +97,7 @@ void dac_wave_process(void)
             uint32_t p = phase >> 16;               // 16 bits
             if (p & 0x8000)
                 p = 0xFFFF - p;
+            p <<= 1;                                // 0..32767 -> 0..65534 (excursao completa)
             sample = (uint16_t)(32768 + ((int32_t)(p - 32768) * amplitude) / 32768);
             break;
         }
