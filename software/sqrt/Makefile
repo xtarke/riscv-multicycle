@@ -42,7 +42,7 @@ $(MAIN).o: $(MAIN).c
 
 $(MAIN).elf: $(MAIN).o start.o ../_core/syscalls.o ../_core/utils.o ../gpio/gpio.o raiz.o
 	$(CC) $(LDFLAGS),-Map=$(MAIN).map -o $@ $^ -T ../_core/sections.ld $(LDLIBS)
-	chmod -x $(MAIN).elf
+# chmod -x $(MAIN).elf
 
 sint:
 	$(QUARTUS_DIR)quartus_sh --flow compile ../peripherals/gpio/sint/de10_lite/de10_lite.cdf
