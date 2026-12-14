@@ -1,152 +1,116 @@
-
+-------------------------------------------------------------------------------
+--! @file   fsm.vhd
+--! @brief  Animacao "barrinha" de brilho (modo automatico do periferico).
+--!
+--! Versao original: Giovanna Liz Souza (PLD 2025.2), Codigo_fsm/fsm.vhd
+--!   Estados IDLE, A..E acendem 0..4 LEDs com brilhos 10/30/60/90 %,
+--!   progredindo ou regredindo conforme 'progr_regr'.
+--! Melhorias (Mateus Fontana Tatim, PLD 2026.2, 12/2026):
+--!   1. CORRECAO: o port map original usava pwm_25/pwm_50, portas que nao
+--!      existem no pwm_gen (pwm_10/pwm_30) -> o projeto nao compilava.
+--!   2. A FSM avancava no clock derivado 'clock_1hz' (na verdade 500 Hz com
+--!      DIVISAO = 100_000 a 50 MHz). Agora usa o clock do sistema e avanca
+--!      somente no pulso 'step' (clock enable).
+--!   3. Reescrita no padrao da disciplina: fsmProcess (transicoes, reset
+--!      assincrono) + mooreProcess (saidas dependem so do estado).
+--!   4. A FSM nao gera mais o PWM: ela apenas DEFINE os duties (8 bits) e o
+--!      pwm_gen produz as ondas. Separacao entre controle e datapath.
+--!   5. ieee.numeric_std no lugar de std_logic_arith/std_logic_unsigned.
+-------------------------------------------------------------------------------
 library ieee;
-	use ieee.std_logic_1164.all;
-	use ieee.std_logic_arith.all;
-	use ieee.std_logic_unsigned.all;
+use ieee.std_logic_1164.all;
+use ieee.numeric_std.all;
 
 entity fsm is
-port
-(
-	clock		:	in	std_logic;
-	reset		:	in	std_logic;
-	enable		:	in	std_logic; 	-- habilitado = 1 / desabilitado = 0.
-	progr_regr	: 	in 	std_logic;	-- progressao = 0 / regressao = 1.
-	leds		: 	out	std_logic_vector(3 downto 0);
-	debug		:	out	std_logic
-);
-end fsm;
+    port(
+        clk        : in  std_logic;
+        rst        : in  std_logic;
+        enable     : in  std_logic;  --! habilitado = 1 / desabilitado = 0
+        step       : in  std_logic;  --! pulso que faz a animacao avancar
+        progr_regr : in  std_logic;  --! progressao = 0 / regressao = 1
+        --! duties dos LEDs 0..3 (8 bits cada), LED n em duties(8*n+7 downto 8*n)
+        duties     : out std_logic_vector(31 downto 0)
+    );
+end entity fsm;
 
-architecture giovanna of fsm is
+architecture RTL of fsm is
+    type state_type is (IDLE, A, B, C, D, E);
+    signal state : state_type;
 
-	type estados_da_maquina is (IDLE, A, B, C, D, E);
-	
-	signal est_atual 	: estados_da_maquina := IDLE;
-	signal est_futuro	: estados_da_maquina := IDLE;
-
-	signal clock_1hz	: std_logic := '0';	
-
-	signal pwm_10		: std_logic;
-	signal pwm_30		: std_logic;
-	signal pwm_60		: std_logic;
-	signal pwm_90		: std_logic;
+    -- brilhos do projeto original (10/30/60/90%) na escala de 8 bits
+    constant DC_0  : std_logic_vector(7 downto 0) := x"00";  --   0 =  0%
+    constant DC_10 : std_logic_vector(7 downto 0) := x"1A";  --  26 = 10%
+    constant DC_30 : std_logic_vector(7 downto 0) := x"4D";  --  77 = 30%
+    constant DC_60 : std_logic_vector(7 downto 0) := x"99";  -- 153 = 60%
+    constant DC_90 : std_logic_vector(7 downto 0) := x"E6";  -- 230 = 90%
 
 begin
 
+fsmProcess : process(clk, rst) is
+begin
 
-	debug	<= clock_1hz;
-
-
-	divisor_clock: entity work.divisor_clock
-	generic map
-	(
-		DIVISAO		=> 100_000
-	)
-	port map
-
-	(
-		clock		=> clock,
-		clock_div	=> clock_1hz
-	);
-
-
-	pwm_gen: entity work.pwm_gen
-	port map
-	(
-		clock	=> clock,
-		pwm_25	=> pwm_10,
-		pwm_50	=> pwm_30,
-		pwm_60	=> pwm_60,
-		pwm_90	=> pwm_90
-	);
-
-
-
-
-
-	dec_saida: process(est_atual, pwm_10, pwm_30, pwm_60, pwm_90)
-	begin
-		case est_atual is
-			when A =>
-				leds <= "0000";
-			when B =>
-				leds <= "000" & pwm_10;
-			when C =>
-				leds <= "00" & pwm_30 & pwm_10;
-			when D => 
-				leds <= '0' & pwm_60 & pwm_30 & pwm_10;
-			when E => 
-				leds <= pwm_90 & pwm_60 & pwm_30 & pwm_10;
-			when others =>
-				leds <= "0000";
-
-		end case;
-	end process dec_saida;
+    if rst = '1' then
+        state <= IDLE;
+    elsif rising_edge(clk) then
+        if enable = '0' then
+            state <= IDLE;
+        elsif step = '1' then
+            case state is
+                when IDLE =>
+                    state <= A;
+                when A =>
+                    if progr_regr = '1' then
+                        state <= E;
+                    else
+                        state <= B;
+                    end if;
+                when B =>
+                    if progr_regr = '1' then
+                        state <= A;
+                    else
+                        state <= C;
+                    end if;
+                when C =>
+                    if progr_regr = '1' then
+                        state <= B;
+                    else
+                        state <= D;
+                    end if;
+                when D =>
+                    if progr_regr = '1' then
+                        state <= C;
+                    else
+                        state <= E;
+                    end if;
+                when E =>
+                    if progr_regr = '1' then
+                        state <= D;
+                    else
+                        state <= A;
+                    end if;
+            end case;
+        end if;
+    end if;
+end process fsmProcess;
 
 
+mooreProcess : process(state) is
+begin
+    duties <= (others => '0');
+        case state is
+            when IDLE =>
+                duties <= DC_0  & DC_0  & DC_0  & DC_0;
+            when A =>
+                duties <= DC_0  & DC_0  & DC_0  & DC_0;
+            when B =>
+                duties <= DC_0  & DC_0  & DC_0  & DC_10;
+            when C =>
+                duties <= DC_0  & DC_0  & DC_30 & DC_10;
+            when D =>
+                duties <= DC_0  & DC_60 & DC_30 & DC_10;
+            when E =>
+                duties <= DC_90 & DC_60 & DC_30 & DC_10;
+        end case;
+    end process mooreProcess;
 
-	-- flip flops da FSM.
-	process(clock_1hz, reset)
-	begin
-		if reset = '1' then
-			est_atual <= IDLE;
-		else
-			if rising_edge(clock_1hz) then
-				if enable = '1' then
-					est_atual <= est_futuro;
-				end if;
-			end if;
-		end if;
-	end process;
-
-
-	-- decodificação do estado futuro.
-	process(est_atual, progr_regr)
-	begin
-		case est_atual is
-			when IDLE =>
-				est_futuro <= A;
-				
-			when A =>
-				if progr_regr = '1' then
-					est_futuro <= E;
-				else
-					est_futuro <= B;				
-				end if;
-
-			when B =>
-				if progr_regr = '1' then
-					est_futuro <= A;
-				else
-					est_futuro <= C;				
-				end if;
-
-			when C =>
-				if progr_regr = '1' then
-					est_futuro <= B;
-				else
-					est_futuro <= D;				
-				end if;
-
-			when D =>
-				if progr_regr = '1' then
-					est_futuro <= C;
-				else
-					est_futuro <= E;				
-				end if;			
-
-			when E =>
-				if progr_regr = '1' then
-					est_futuro <= D;
-				else
-					est_futuro <= A;				
-				end if;
-							
-			when others => 
-				est_futuro <= IDLE;
-		end case;
-	
-	end process;
-
-
-
-end giovanna;
+end architecture RTL;
