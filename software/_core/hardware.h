@@ -93,6 +93,8 @@
 #define SQRT_BASE_ADDRESS                   (*(_IO32 *) (PERIPH_BASE + 28*16*4))
 #define AS5600_BASE_ADDRESS                 (*(_IO32 *) (PERIPH_BASE + 29*16*4))
 #define RF_BASE_ADDRESS                     (*(_IO32 *) (PERIPH_BASE + 30*16*4))
+#define DAC_BASE_ADDRESS                    (*(_IO32 *) (PERIPH_BASE + 31*16*4))
+
 
 
 //#define TFT_DATA0		(*(_IO32 *) (PERIPH_BASE + 32))

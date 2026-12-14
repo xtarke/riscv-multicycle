@@ -212,6 +212,10 @@ set_global_assignment -name STRATIX_DEVICE_IO_STANDARD "2.5 V"
 
 set_global_assignment -name TIMING_ANALYZER_MULTICORNER_ANALYSIS ON
 set_global_assignment -name NUM_PARALLEL_PROCESSORS ALL
+set_global_assignment -name VHDL_FILE ../../../dac/tick.vhd
+set_global_assignment -name VHDL_FILE ../../../dac/fifo.vhd
+set_global_assignment -name VHDL_FILE ../../../dac/dac_bus.vhd
+set_global_assignment -name VHDL_FILE ../../../dac/dac.vhd
 set_global_assignment -name VHDL_FILE ../../gpio.vhd
 set_global_assignment -name VHDL_FILE ../../led_displays.vhd
 set_global_assignment -name VHDL_FILE ../../../../alu/m/quick_clz.vhd
