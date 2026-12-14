@@ -43,6 +43,8 @@ entity iodatabusmux is
         ddata_r_dac             : in std_logic_vector(31 downto 0) := (others => '0'); -- default: designs without the DAC need not connect it
         ddata_r_rf_transmissor : in std_logic_vector(31 downto 0);
 
+        ddata_r_buzzer          : in std_logic_vector(31 downto 0);
+
         ddata_r_periph   : out std_logic_vector(31 downto 0) --! Connect to data bus mux
 
 
@@ -87,5 +89,6 @@ begin
         ddata_r_rf_transmissor when x"01E0",
         
         -- Add new io peripherals here
-        (others => '0') when others;
+        ddata_r_buzzer when x"0016",
+        
 end architecture RTL;
