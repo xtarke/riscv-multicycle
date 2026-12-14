@@ -11,7 +11,7 @@ use ieee.numeric_std.all;
 entity raiz is
     generic (
         MY_CHIPSELECT     : std_logic_vector(1 downto 0) := "10";
-        MY_WORD_ADDRESS   : unsigned(15 downto 0) := x"0280";
+        MY_WORD_ADDRESS : unsigned(15 downto 0) := x"01C0";
         DADDRESS_BUS_SIZE : integer := 32
     );
 
@@ -63,20 +63,20 @@ begin
     sqrt_remainder_out <= remainder_reg;
 
     -- Registrador de entrada
-    process(clk,rst)
-    begin
-
-        if rst='1' then
-
-            input_reg <= (others=>'0');
-
-        elsif rising_edge(clk) then
+--    process(clk,rst)
+--   begin
+--
+--        if rst='1' then
+--
+--            input_reg <= (others=>'0');
+--
+--        elsif rising_edge(clk) then
             -- O valor de entrada vem diretamente das chaves
-            input_reg <= switches;
+            -- input_reg <= switches;
 
-        end if;
-
-    end process;
+--      end if;
+--
+--   end process;
 
     -- Registradores de saída
     process(clk,rst)
@@ -149,7 +149,7 @@ begin
 
         if rst='1' then
 
-            null;
+            input_reg <= (others => '0');
 
         elsif rising_edge(clk) then
 
@@ -159,8 +159,7 @@ begin
 
                     when MY_WORD_ADDRESS =>
                         -- Futuramente:
-                        -- input_reg <= ddata_w(9 downto 0);
-                        null;
+                        input_reg <= ddata_w(9 downto 0);
                     when others =>
                         null;
                 end case;

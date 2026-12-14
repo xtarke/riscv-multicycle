@@ -27,10 +27,10 @@ architecture rtl of buzzer is
     constant NOTE_D4 : integer := 294;
     constant NOTE_E4 : integer := 330;
     constant NOTE_F4 : integer := 349;
-    constant NOTE_G4 : integer := 392;
+    constant NOTE_G4 : integer := 392;--sol
     constant NOTE_A4 : integer := 440;
-    constant NOTE_Bb4: integer := 466;
-    constant NOTE_Eb4: integer := 311;
+    constant NOTE_Bb4: integer := 466;--sib
+    constant NOTE_Eb4: integer := 311;--mib
     
 -------- Converte a frequência da nota no número de ciclos de clock ------
 

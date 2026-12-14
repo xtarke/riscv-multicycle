@@ -41,8 +41,14 @@ entity iodatabusmux is
         ddata_r_raiz            : in std_logic_vector(31 downto 0);
         ddata_r_as5600_pwm      : in std_logic_vector(31 downto 0);
         ddata_r_led_pwm         : in std_logic_vector(31 downto 0);
+        ddata_r_dac             : in std_logic_vector(31 downto 0) := (others => '0'); -- default: designs without the DAC need not connect it
+        ddata_r_rf_transmissor : in std_logic_vector(31 downto 0);
+
+        ddata_r_buzzer          : in std_logic_vector(31 downto 0);
 
         ddata_r_periph   : out std_logic_vector(31 downto 0) --! Connect to data bus mux
+
+
     );
 end entity iodatabusmux;
 
@@ -69,19 +75,24 @@ begin
         ddata_r_spwm  when x"0011",
         ddata_r_accelerometer when x"0012",
         ddata_r_cordic when x"0015",
-    	ddata_r_RS485 when x"0017",
+        
+        ddata_r_buzzer when x"0016",
+    	  
+        ddata_r_RS485 when x"0017",
+        
         ddata_r_rgb when x"0020",
         
         -- 2026.1
         ddata_r_can  when x"0025",
         ddata_r_rtc when x"0026",
         ddata_r_sv_pwm when x"0027",
-        ddata_r_raiz when x"0028",
+        ddata_r_raiz when x"001C",
         ddata_r_as5600_pwm when x"0029",
 
          -- 2026.2
-        ddata_r_led_pwm when x"0032",
+        ddata_r_rf_transmissor when x"01E0",
+        ddata_r_dac when x"001F",
+        ddata_r_led_pwm when x"0200";     
+
         
-        -- Add new io peripherals here
-        (others => '0') when others;
 end architecture RTL;
