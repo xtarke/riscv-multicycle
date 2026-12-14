@@ -75,7 +75,7 @@ begin
         ddata_r_can  when x"0025",
         ddata_r_rtc when x"0026",
         ddata_r_sv_pwm when x"0027",
-        ddata_r_raiz when x"0028",
+        ddata_r_raiz when x"001C",
         ddata_r_as5600_pwm when x"0029",
 
          -- 2026.2
