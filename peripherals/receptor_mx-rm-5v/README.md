@@ -80,16 +80,14 @@ Abra o ModelSim dentro da pasta `peripherals/receptor_mx-rm-5v/`:
    ```tcl
    do core_testbench.do
    ```
-   Na simulação integrada, o estímulo injeta quadros PWM correspondentes aos bytes `0xA5` e `0x3C` no pino `ARDUINO_IO(0)`. É possível observar a máquina de estados decodificando os bits, o softcore RISC-V lendo `0x000000A5` / `0x0000003C` em `ddata_r_mx_rm_5v` (endereço `0x01000210`) e atualizando os displays de 7 segmentos (`raw_data = 000000A5` → `HEX1 = 0x88` [`A`] / `HEX0 = 0x92` [`5`], e em seguida `raw_data = 0000003C` → `HEX1 = 0xB0` [`3`] / `HEX0 = 0xA7` [`c`]):
+   Na simulação integrada, é feito o envio dos bytes `0xA5` e `0x3C` no pino `ARDUINO_IO(0)`. É possível observar a máquina de estados decodificando os bits, o softcore RISC-V lendo `0x000000A5` / `0x0000003C` em `ddata_r_mx_rm_5v` (endereço `0x01000210`) e atualizando os displays de 7 segmentos (`raw_data = 000000A5` → `HEX1 = 0x88` [`A`] / `HEX0 = 0x92` [`5`], e em seguida `raw_data = 0000003C` → `HEX1 = 0xB0` [`3`] / `HEX0 = 0xA7` [`c`]):
 
    ![Simulação Integrada com Softcore RISC-V](./images/simulacao_softcore.png)
 
 ---
 
-## Validação e Trabalhos Futuros (`TODO`)
+## TODO
 
-Durante os testes em bancada, observou-se a presença de elevado ruído elétrico/RF na saída digital do módulo receptor **MX-RM-5V** (comportamento típico de receptores regenerativos ASK/OOK com ganho automático AGC quando na ausência ou variação de portadora), o que inviabilizou o teste limpo de transmissão sem fio em hardware real dentro do tempo disponível. Por orientação do professor, toda a validação funcional do decodificador e de sua comunicação com o softcore RISC-V foi concluída e comprovada por simulação completa no ModelSim.
+Durante os testes em bancada, observou-se a presença de elevado ruído elétrico/RF na saída digital do módulo receptor **MX-RM-5V** inviabilizando testes em hardware real.
 
-### TODO para próximos alunos
-* [ ] **Validar em hardware real na DE10-Lite** utilizando o par transmissor/receptor 433 MHz em bancada (lembrando de adequar o nível lógico de 5 V do pino `DATA` do MX-RM-5V para o padrão 3,3 V LVTTL do `ARDUINO_IO(0)` da DE10-Lite por meio de divisor resistivo ou conversor de nível, além do uso de antena $\lambda/4 \approx 17{,}3\text{ cm}$).
-* [ ] **Implementar pré-filtragem / sincronismo de quadro (preâmbulo + *sync byte* ou *checksum*)** no protocolo entre transmissor e receptor para mitigar falsos disparos provocados pelo ruído contínuo do AGC do MX-RM-5V em repouso.
+* [ ] **Validar em hardware real na DE10-Lite** utilizando o par transmissor/receptor 433 MHz em bancada (lembrando de adequar o nível lógico de 5 V do pino `DATA` do MX-RM-5V para o padrão 3,3 V LVTTL do `ARDUINO_IO(0)` da DE10-Lite por meio de divisor resistivo ou conversor de nível.
