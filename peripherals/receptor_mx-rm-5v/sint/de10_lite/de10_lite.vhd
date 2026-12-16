@@ -265,6 +265,8 @@ begin
             ddata_r_as5600_pwm     => ddata_r_as5600_pwm,
             ddata_r_tft            => ddata_r_tft,
             ddata_r_mx_rm_5v       => ddata_r_mx_rm_5v
+
+
         );
 
     generic_gpio : entity work.gpio
@@ -325,11 +327,6 @@ begin
         );
 
     mx_rm_5v_inst : entity work.mx_rm_5v
-        generic map(
-            MY_CHIPSELECT     => "10",
-            MY_WORD_ADDRESS   => x"0330",
-            DADDRESS_BUS_SIZE => 32
-        )
         port map(
             clk      => clk,
             rst      => rst,

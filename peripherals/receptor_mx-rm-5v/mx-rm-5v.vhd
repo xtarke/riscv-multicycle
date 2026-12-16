@@ -6,7 +6,7 @@ entity mx_rm_5v is
     generic(
         -- coisas para integração com softcore (peguei do projeto sqrt)
         MY_CHIPSELECT     : std_logic_vector(1 downto 0) := "10";
-        MY_WORD_ADDRESS   : unsigned(15 downto 0)        := x"0330";
+        MY_WORD_ADDRESS   : unsigned(15 downto 0)        := x"0210";
         DADDRESS_BUS_SIZE : integer                      := 32;
         -- Parametros para contagem de amostras
         SAMPLE_CYCLES     : integer                      := 50; -- 50 us por amostra (clk = 1 MHz)
@@ -151,12 +151,12 @@ begin
         if rst = '1' then
             ddata_r <= (others => '0');
         elsif rising_edge(clk) then
-            ddata_r <= (others => '0');
+            --ddata_r <= (others => '0');
             if (d_rd = '1') and (dcsel = MY_CHIPSELECT) then
                 if daddress(15 downto 0) = MY_WORD_ADDRESS then
                     ddata_r <= (31 downto 8 => '0') & data_out_reg;
-                else
-                    ddata_r <= (others => '0');
+                --else
+                    --ddata_r <= (others => '0');
                 end if;
             end if;
         end if;

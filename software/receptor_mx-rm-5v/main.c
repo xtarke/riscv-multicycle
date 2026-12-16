@@ -9,6 +9,7 @@ int main(void){
     while(1){
         byte_recebido = mx_rm_5v_read();
         SEGMENTS_BASE_ADDRESS = byte_recebido;
+
         delay_(100);
     }
     return 0;
