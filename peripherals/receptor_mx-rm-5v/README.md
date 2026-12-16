@@ -81,11 +81,17 @@ Abra o ModelSim dentro da pasta `peripherals/receptor_mx-rm-5v/`:
    ```tcl
    do tb.do
    ```
+   Valida a recepção de bits válidos (`BIT_HIGH`, `BIT_LOW`), o descarte de pulsos fora da janela (`BIT_INVALIDO`), a recepção completa do byte `0xA5`, a limpeza automática de quadro incompleto por timeout (`toff >= 1750 us`) e a recepção alinhada do byte seguinte `0x3C`:
+
+   ![Simulação Unitária do Hardware](./images/simulacao_hardware.png)
+
 2. **Simulação completa integrada ao Softcore RISC-V:**
    ```tcl
    do core_testbench.do
    ```
-   Na simulação integrada, o estímulo injeta quadros PWM correspondentes aos bytes `0xA5` e `0x3C` no pino `ARDUINO_IO(0)`. É possível observar a máquina de estados decodificando os bits, o softcore RISC-V lendo `0x000000A5` / `0x0000003C` em `ddata_r_mx_rm_5v` (endereço `0x01000210`) e atualizando os displays de 7 segmentos (`HEX1` e `HEX0`).
+   Na simulação integrada, o estímulo injeta quadros PWM correspondentes aos bytes `0xA5` e `0x3C` no pino `ARDUINO_IO(0)`. É possível observar a máquina de estados decodificando os bits, o softcore RISC-V lendo `0x000000A5` / `0x0000003C` em `ddata_r_mx_rm_5v` (endereço `0x01000210`) e atualizando os displays de 7 segmentos (`raw_data = 000000A5` → `HEX1 = 0x88` [`A`] / `HEX0 = 0x92` [`5`], e em seguida `raw_data = 0000003C` → `HEX1 = 0xB0` [`3`] / `HEX0 = 0xA7` [`c`]):
+
+   ![Simulação Integrada com Softcore RISC-V](./images/simulacao_softcore.png)
 
 ---
 
