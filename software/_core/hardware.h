@@ -85,6 +85,7 @@
 #define SIMPLE_SERIAL_TRANSMITTER_ADDRESS   (*(_IO32 *) (PERIPH_BASE + 19*16*4))
 #define MORSE_BASE_ADDRESS                  (*(_IO32 *) (PERIPH_BASE + 20*16*4))
 #define CORDIC_BASE_ADDRESS                 (*(_IO32 *) (PERIPH_BASE + 21*16*4))
+#define BUZZER_BASE_ADDRESS                 (*(_IO32 *) (PERIPH_BASE + 22*16*4))
 #define RS485_BASE_ADDRESS                	(*(_IO32 *) (PERIPH_BASE + 23*16*4))
 #define IRDA_BASE_ADDRESS                   (*(_IO32 *) (PERIPH_BASE + 24*16*4))
 #define CAN_BASE_ADDRESS                    (*(_IO32 *) (PERIPH_BASE + 25*16*4))
@@ -92,6 +93,8 @@
 #define SV_PWM_BASE_ADDRESS                 (*(_IO32 *) (PERIPH_BASE + 27*16*4))
 #define SQRT_BASE_ADDRESS                   (*(_IO32 *) (PERIPH_BASE + 28*16*4))
 #define AS5600_BASE_ADDRESS                 (*(_IO32 *) (PERIPH_BASE + 29*16*4))
+#define RF_BASE_ADDRESS                     (*(_IO32 *) (PERIPH_BASE + 30*16*4))
+#define DAC_BASE_ADDRESS                    (*(_IO32 *) (PERIPH_BASE + 31*16*4))
 #define MX_RM_5V_BASE_ADDRESS               (*(_IO32 *) (PERIPH_BASE + 33*16*4))
 
 
