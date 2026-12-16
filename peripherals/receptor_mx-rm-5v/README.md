@@ -1,14 +1,14 @@
 # Periférico Receptor RF 433 MHz (MX-RM-5V)
 
-Este projeto implementa, em VHDL, um periférico receptor e decodificador de sinais RF para o módulo **MX-RM-5V** (433 MHz ASK/OOK), integrado ao barramento de dados do processador softcore **RISC-V multiciclo** na placa FPGA **DE10-Lite (MAX 10)**.
+Este projeto implementa, em VHDL, um periférico receptor e decodificador de sinais RF para o módulo **MX-RM-5V** (433 MHz ASK/OOK), integrado ao barramento de dados do processador softcore na placa FPGA **DE10-Lite (MAX 10)**.
 
-O periférico decodifica quadros seriais de 8 bits modulados por largura de pulso (PWM) recebidos pelo pino físico `ARDUINO_IO(0)` e disponibiliza o último byte válido em um registrador mapeado em memória (MMIO). O software em C executado pelo softcore RISC-V lê continuamente esse registrador e exibe o valor recebido nos displays de 7 segmentos da placa (`HEX0..HEX5`).
+O periférico decodifica 8 bits modulados por largura de pulso recebidos pelo pino físico `ARDUINO_IO(0)` e disponibiliza o último byte válido em um registrador mapeado em memória. O software em C executado pelo softcore RISC-V lê continuamente esse registrador e exibe o valor recebido nos displays de 7 segmentos da placa.
 
 ---
 
 ## Protocolo de Comunicação
 
-O protocolo de recepção foi definido em conjunto com o projeto parceiro do transmissor RF, operando sobre o clock principal de **1 MHz** ($1\text{ ciclo} = 1\,\mu\text{s}$), com unidade base de tempo $T = 350\,\mu\text{s}$ e transmissão **MSB primeiro** (bit 7 até bit 0):
+O protocolo de recepção foi definido em conjunto com o projeto parceiro do transmissor RF, operando sobre o clock principal de **1 MHz** ($1\text{ ciclo} = 1\,\mu\text{s}$), com unidade base de tempo $T = 350\,\mu\text{s}$ e transmissão **MSB**:
 
 | Símbolo / Evento | Tempo em Nível Alto | Tempo em Nível Baixo | Duração Total |
 |---|---|---|---|
@@ -21,11 +21,11 @@ O protocolo de recepção foi definido em conjunto com o projeto parceiro do tra
 ## Arquitetura do Hardware (`mx-rm-5v.vhd`)
 
 ### 1. Amostragem Síncrona
-Em vez de utilizar detecção de borda assíncrona no sinal externo de dados, o circuito mantém todo o processamento síncrono ao `rising_edge(clk)` de 1 MHz. O processo `tick_gen` divide o clock contando `SAMPLE_CYCLES = 50` ciclos e gera um pulso de habilitação (`sample_tick`) a cada **50 µs**.
+Em vez de utilizar detecção de borda assíncrona no sinal externo de dados, o circuito mantém todo o processamento síncrono ao `rising_edge(clk)` de 1 MHz. O processo `tick_gen` divide o clock contando `SAMPLE_CYCLES = 50` ciclos e gera um pulso de amostragem a cada **50 µs**.
 
 Com amostragem de $50\,\mu\text{s}$, definiram-se janelas de tolerância para absorver variações de largura de pulso e rejeitar ruídos fora de faixa:
-* **Bit `0` (ideal = 7 amostras / $350\,\mu\text{s}$):** aceito entre **5 e 9 amostras** ($250\,\mu\text{s}$ a $450\,\mu\text{s}$).
-* **Bit `1` (ideal = 21 amostras / $1050\,\mu\text{s}$):** aceito entre **19 e 23 amostras** ($950\,\mu\text{s}$ a $1150\,\mu\text{s}$).
+* **Bit `0` ($350\,\mu\text{s}$):** entre **5 e 9 amostras** ($250\,\mu\text{s}$ a $450\,\mu\text{s}$).
+* **Bit `1` ($1050\,\mu\text{s}$):** entre **19 e 23 amostras** ($950\,\mu\text{s}$ a $1150\,\mu\text{s}$).
 * **Timeout de inatividade ($t_{\text{off}}$):** **36 amostras** consecutivas em nível baixo ($1800\,\mu\text{s} \ge 1750\,\mu\text{s}$).
 
 ### 2. Máquina de Estados Finitos (FSM)
@@ -38,25 +38,16 @@ A decodificação em `mx-rm-5v.vhd` é controlada por uma FSM de **5 estados**:
 
 ---
 
-## Integração com o Softcore RISC-V e Depuração de Endereçamento
+## Integração com o Softcore RISC-V
 
-A integração ao processador RISC-V utiliza mapeamento em memória (*Memory-Mapped I/O*) no espaço de periféricos (`MY_CHIPSELECT = "10"`, base `0x04000000`). Durante a integração e depuração junto ao professor, dois detalhes críticos da arquitetura `riscv-multicycle` foram identificados e solucionados:
+Para que o processador RISC-V leia o byte decodificado pelo receptor RF, o periférico foi registrado no barramento de dados nos seguintes arquivos:
 
-### 1. Conversão Decimal vs. Hexadecimal do Endereço Base
-No cabeçalho C `software/_core/hardware.h`, o periférico foi alocado no **slot 33 (decimal)**:
-
-```c
-#define MX_RM_5V_BASE_ADDRESS (*(_IO32 *) (PERIPH_BASE + 33*16*4))
-```
-
-* Em bytes, o endereço acessado pelo software em C é `0x04000000 + 2112 = 0x04000840`.
-* No hardware do processador (`core/core.vhd`), o barramento `daddress` opera endereçado por **palavra de 32 bits** (`addr(31 downto 2)`, ou seja, divisão por 4), resultando em `daddress = 0x01000210` (pois $33_{10} = 21_{16}$).
-* Assim, para que o hardware VHDL responda exatamente ao slot `33` decimal do C:
-  * Em `memory/iodatabusmux.vhd` (`with daddress(19 downto 4) select`): mapeado `ddata_r_mx_rm_5v when x"0021"`.
-  * Em `mx-rm-5v.vhd`: configurado `MY_WORD_ADDRESS : unsigned(15 downto 0) := x"0210"`.
-
-### 2. Estabilidade de `ddata_r` na Leitura Multiciclo
-No processo `bus_read`, o barramento `ddata_r` inicialmente era zerado por padrão a cada borda de subida do clock quando `d_rd` deixava de estar ativo. Como o núcleo RISC-V é **multiciclo**, limpar `ddata_r` imediatamente fazia com que o dado fosse perdido antes da captura no estágio de *write-back*. Ao manter o valor registrado em `ddata_r` após a leitura válida no endereço `x"0210"`, a transferência para os registradores da CPU passou a ocorrer de forma consistente.
+* **`software/_core/hardware.h`:** definido o endereço do periférico no slot `33` (decimal):
+  ```c
+  #define MX_RM_5V_BASE_ADDRESS (*(_IO32 *) (PERIPH_BASE + 33*16*4))
+  ```
+* **`memory/iodatabusmux.vhd`:** adicionada a entrada `ddata_r_mx_rm_5v` selecionada no endereço hexadecimal equivalente a 33 (`when x"0021"`).
+* **`mx-rm-5v.vhd`:** configurado `MY_CHIPSELECT = "10"` e `MY_WORD_ADDRESS = x"0210"`. Quando o processador solicita leitura nesse endereço (`d_rd = '1'`), o processo `bus_read` entrega o último byte recebido (`data_out_reg`) nos 8 bits menos significativos de `ddata_r`.
 
 ---
 
