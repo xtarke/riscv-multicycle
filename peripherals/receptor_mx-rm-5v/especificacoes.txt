@@ -1,0 +1,33 @@
+transmissão msb
+clock de 1MHz
+período T = 350us
+toff = 5T = 1750us
+nao usar rising edge pois isso serve apenas para o clock
+registrador de interface com o softcore
+amostrar a entrada de dados
+fazer um array do byte recebido?
+
+fazer um buffer para armezenar no softcore (TALVEZ)
+
+Estado 1 (IDLE) -> fica amostrando o sinal data enquanto data = 0
+A cada 100us amostra o sinal e sobe um contador
+Se identificar entre 2 a 5 amostras high pula para BIT_LOW
+Se identificar pelo menos 8 a 13 amostras high pula para estado BIT_HIGH 
+Se o array do byte estiver cheio pula para o último estado
+Se identificar qualquer número fora dos ranges de bit_HI e BIT_LOW amostras vai para estado BIT_INVALIDO
+
+Estado 2-1 (BIT_HIGH)
+adiciona um bit 1 no array do byte recebido e retorna para o IDLE
+
+Estado 2-2 (BIT_LOW)
+adiciona um bit 0 no array do byte recebido e retorna para o IDLE
+
+Estado 2-3 (BIT_INVALIDO)
+apenas repassa para IDLE sem adicionar nada no array do byte
+
+Estado 3 (SEND)
+chega aqui apenas quando o array do byte está completo e envia o dado
+para o registrador que comunica com o softcore
+
+SOFTCORE
+Apenas fica lendo o byte do registrador e mostra no display via software
